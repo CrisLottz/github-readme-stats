@@ -504,6 +504,7 @@ You can customize the appearance and behavior of the top languages card using th
 | `size_weight` | Configures language stats algorithm (see [Language stats algorithm](#language-stats-algorithm)). | integer | `1` |
 | `count_weight` | Configures language stats algorithm (see [Language stats algorithm](#language-stats-algorithm)). | integer | `0` |
 | `stats_format` | Switches between two available formats for language's stats `percentages` and `bytes`. | enum | `percentages` |
+| `affiliations` | Which repositories are counted: `owner`, `collaborator`, `organization_member` (see [Count more repositories](#count-more-repositories)). | string (comma-separated values) | `owner` |
 
 > [!WARNING]
 > Language names and custom title should be URI-escaped, as specified in [Percent Encoding](https://en.wikipedia.org/wiki/Percent-encoding) (i.e: `c++` should become `c%2B%2B`, `jupyter notebook` should become `jupyter%20notebook`, `Most Used Languages` should become `Most%20Used%20Languages`, etc.) You can use [urlencoder.org](https://www.urlencoder.org/) to help you do this automatically.
@@ -524,6 +525,14 @@ By default, only the byte count is used for determining the languages percentage
 
 ```md
 ![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=anuraghazra&size_weight=0.5&count_weight=0.5)
+```
+
+### Count more repositories
+
+By default only the repositories the user owns are counted. `&affiliations=owner,organization_member,collaborator` also counts those of the organizations they belong to and those they collaborate on, as far as the deployment's token can see them (a private one only with a token that can read it). Forks are never counted, and at most 100 repositories are read.
+
+```md
+![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=anuraghazra&affiliations=owner,organization_member,collaborator)
 ```
 
 ### Exclude individual repositories

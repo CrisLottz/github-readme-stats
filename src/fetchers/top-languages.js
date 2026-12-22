@@ -18,10 +18,10 @@ const fetcher = (variables, token) => {
   return request(
     {
       query: `
-      query userInfo($login: String!) {
+      query userInfo($login: String!, $affiliations: [RepositoryAffiliation]) {
         user(login: $login) {
-          # fetch only owner repos & not forks
-          repositories(ownerAffiliations: OWNER, isFork: false, first: 100) {
+          # fetch the repos of the chosen affiliations (only owner repos by default) & not forks
+          repositories(ownerAffiliations: $affiliations, isFork: false, first: 100) {
             nodes {
               name
               languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
@@ -50,6 +50,23 @@ const fetcher = (variables, token) => {
  * @typedef {import("./types").TopLangData} TopLangData Top languages data.
  */
 
+/** Repository affiliations GitHub accepts in `ownerAffiliations`. */
+const AFFILIATIONS = ["OWNER", "COLLABORATOR", "ORGANIZATION_MEMBER"];
+
+/**
+ * Parse the `affiliations` query parameter: which repositories are counted.
+ * Unknown values are dropped; nothing valid means only the user's own repositories.
+ *
+ * @param {string[]} values Affiliations as given, in any case (e.g. `organization_member`).
+ * @returns {string[]} Valid affiliations, upper case, without repeats.
+ */
+const parseAffiliations = (values = []) => {
+  const valid = [
+    ...new Set(values.map((value) => String(value).trim().toUpperCase())),
+  ].filter((value) => AFFILIATIONS.includes(value));
+  return valid.length ? valid : ["OWNER"];
+};
+
 /**
  * Fetch top languages for a given username.
  *
@@ -57,6 +74,7 @@ const fetcher = (variables, token) => {
  * @param {string[]} exclude_repo List of repositories to exclude.
  * @param {number} size_weight Weightage to be given to size.
  * @param {number} count_weight Weightage to be given to count.
+ * @param {string[]} affiliations Which repositories count: `OWNER` (default), `COLLABORATOR`, `ORGANIZATION_MEMBER`.
  * @returns {Promise<TopLangData>} Top languages data.
  */
 const fetchTopLanguages = async (
@@ -64,12 +82,16 @@ const fetchTopLanguages = async (
   exclude_repo = [],
   size_weight = 1,
   count_weight = 0,
+  affiliations = ["OWNER"],
 ) => {
   if (!username) {
     throw new MissingParamError(["username"]);
   }
 
-  const res = await retryer(fetcher, { login: username });
+  const res = await retryer(fetcher, {
+    login: username,
+    affiliations: parseAffiliations(affiliations),
+  });
 
   if (res.data.errors) {
     logger.error(res.data.errors);
@@ -158,5 +180,5 @@ const fetchTopLanguages = async (
   return topLangs;
 };
 
-export { fetchTopLanguages };
+export { fetchTopLanguages, parseAffiliations };
 export default fetchTopLanguages;

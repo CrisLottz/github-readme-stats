@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it } from "@jest/globals";
 import "@testing-library/jest-dom";
 import axios from "axios";
 import MockAdapter from "axios-mock-adapter";
-import { fetchTopLanguages } from "../src/fetchers/top-languages.js";
+import {
+  fetchTopLanguages,
+  parseAffiliations,
+} from "../src/fetchers/top-languages.js";
 
 const mock = new MockAdapter(axios);
 
@@ -167,5 +170,41 @@ describe("FetchTopLanguages", () => {
     await expect(fetchTopLanguages("anuraghazra")).rejects.toThrow(
       "Something went wrong while trying to retrieve the language data using the GraphQL API.",
     );
+  });
+});
+
+describe("Affiliations", () => {
+  it("should count only the user's own repositories by default", async () => {
+    mock.onPost("https://api.github.com/graphql").reply(200, data_langs);
+
+    await fetchTopLanguages("anuraghazra");
+    const { variables } = JSON.parse(mock.history.post[0].data);
+    expect(variables.affiliations).toStrictEqual(["OWNER"]);
+  });
+
+  it("should ask for the chosen affiliations", async () => {
+    mock.onPost("https://api.github.com/graphql").reply(200, data_langs);
+
+    await fetchTopLanguages("anuraghazra", [], 1, 0, [
+      "owner",
+      "organization_member",
+      "collaborator",
+    ]);
+    const { query, variables } = JSON.parse(mock.history.post[0].data);
+    expect(query).toContain("ownerAffiliations: $affiliations");
+    expect(variables.affiliations).toStrictEqual([
+      "OWNER",
+      "ORGANIZATION_MEMBER",
+      "COLLABORATOR",
+    ]);
+  });
+
+  it("should drop unknown and repeated affiliations", () => {
+    expect(parseAffiliations(["Owner", " owner ", "friends"])).toStrictEqual([
+      "OWNER",
+    ]);
+    expect(parseAffiliations(["friends"])).toStrictEqual(["OWNER"]);
+    expect(parseAffiliations([])).toStrictEqual(["OWNER"]);
+    expect(parseAffiliations()).toStrictEqual(["OWNER"]);
   });
 });
