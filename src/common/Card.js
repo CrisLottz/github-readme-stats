@@ -1,5 +1,6 @@
 // @ts-check
 
+import { crtDefs, crtGlowEnd, crtGlowStart, crtOverlay } from "./crt.js";
 import { encodeHTML } from "./html.js";
 import { flexLayout } from "./render.js";
 
@@ -51,6 +52,7 @@ class Card {
     this.paddingY = 35;
     this.titlePrefixIcon = titlePrefixIcon;
     this.animations = true;
+    this.crt = false;
     this.a11yTitle = "";
     this.a11yDesc = "";
   }
@@ -60,6 +62,15 @@ class Card {
    */
   disableAnimations() {
     this.animations = false;
+  }
+
+  /**
+   * Gives the card the look of an old CRT screen (see crt.js).
+   *
+   * @returns {void}
+   */
+  enableCRT() {
+    this.crt = true;
   }
 
   /**
@@ -238,7 +249,7 @@ class Card {
           }
         </style>
 
-        ${this.renderGradient()}
+        ${this.renderGradient()}${this.crt ? crtDefs : ""}
 
         <rect
           data-testid="card-bg"
@@ -256,7 +267,7 @@ class Card {
           stroke-opacity="${this.hideBorder ? 0 : 1}"
         />
 
-        ${this.hideTitle ? "" : this.renderTitle()}
+        ${this.crt ? crtGlowStart : ""}${this.hideTitle ? "" : this.renderTitle()}
 
         <g
           data-testid="main-card-body"
@@ -265,7 +276,14 @@ class Card {
           })"
         >
           ${body}
-        </g>
+        </g>${
+          this.crt
+            ? crtGlowEnd +
+              crtOverlay(
+                `x="0.5" y="0.5" rx="${this.border_radius}" height="99%" width="${this.width - 1}"`,
+              )
+            : ""
+        }
       </svg>
     `;
   }

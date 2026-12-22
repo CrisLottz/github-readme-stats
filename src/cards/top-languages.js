@@ -797,6 +797,7 @@ const renderTopLanguages = (topLangs, options = {}) => {
     border_radius,
     border_color,
     disable_animations,
+    crt = false,
     stats_format = "percentages",
   } = options;
 
@@ -887,6 +888,10 @@ const renderTopLanguages = (topLangs, options = {}) => {
 
   if (disable_animations) {
     card.disableAnimations();
+  }
+
+  if (crt) {
+    card.enableCRT();
   }
 
   card.setHideBorder(hide_border);
