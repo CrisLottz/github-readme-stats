@@ -24,6 +24,7 @@ export type StatCardOptions = CommonOptions & {
   line_height: number | string;
   custom_title: string;
   disable_animations: boolean;
+  crt: boolean;
   number_format: string;
   number_precision: number;
   ring_color: string;
@@ -45,6 +46,7 @@ export type TopLangOptions = CommonOptions & {
   custom_title: string;
   langs_count: number;
   disable_animations: boolean;
+  crt: boolean;
   hide_progress: boolean;
   stats_format: "percentages" | "bytes";
 };

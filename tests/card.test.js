@@ -193,4 +193,36 @@ describe("Card", () => {
       document.querySelector("defs #gradient stop:nth-child(3)"),
     ).toHaveAttribute("stop-color", "#f00");
   });
+  it("should not draw the CRT layer by default", () => {
+    const card = new Card({});
+
+    document.body.innerHTML = card.render(`<text>body</text>`);
+    expect(queryByTestId(document.body, "crt-glow")).toBeNull();
+    expect(queryByTestId(document.body, "crt-scanlines")).toBeNull();
+    expect(document.querySelector("#crt-glow")).toBeNull();
+  });
+
+  it("should draw the CRT layer over the card's own shape", () => {
+    const card = new Card({ width: 300, border_radius: 6 });
+    card.enableCRT();
+
+    document.body.innerHTML = card.render(`<text>body</text>`);
+    const glow = queryByTestId(document.body, "crt-glow");
+    expect(glow).toHaveAttribute("filter", "url(#crt-glow)");
+    expect(glow).toContainElement(queryByTestId(document.body, "card-title"));
+    expect(glow).toContainElement(
+      queryByTestId(document.body, "main-card-body"),
+    );
+    expect(glow).not.toContainElement(queryByTestId(document.body, "card-bg"));
+    for (const layer of ["crt-scanlines", "crt-vignette"]) {
+      const rect = queryByTestId(document.body, layer);
+      expect(rect).toHaveAttribute("rx", "6");
+      expect(rect).toHaveAttribute("width", "299");
+      expect(rect).toHaveAttribute("height", "99%");
+    }
+    expect(document.querySelector("defs #crt-scanlines")).not.toBeNull();
+    expect(document.querySelector("defs #crt-vignette")).not.toBeNull();
+    // Static: no animation is added for it.
+    expect(document.querySelector("defs animate")).toBeNull();
+  });
 });

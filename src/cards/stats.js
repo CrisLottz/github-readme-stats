@@ -293,6 +293,7 @@ const renderStatsCard = (stats, options = {}) => {
     number_precision,
     locale,
     disable_animations = false,
+    crt = false,
     rank_icon = "default",
     show = [],
   } = options;
@@ -524,6 +525,10 @@ const renderStatsCard = (stats, options = {}) => {
 
   if (disable_animations) {
     card.disableAnimations();
+  }
+
+  if (crt) {
+    card.enableCRT();
   }
 
   /**
